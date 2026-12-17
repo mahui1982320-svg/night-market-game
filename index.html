@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Night Market v0.4.0 Winter Update — Free Browser Demo | Cozy Desktop Idle</title>
+  <meta name="description" content="Play Night Market v0.4.0 Winter Update free in your browser! Cozy pixel night-market stall on your taskbar with Winter Snow, To-Do fireworks, free drag & Ghost click-through." />
+  <meta property="og:title" content="Night Market v0.4.0 Winter Update — Free Browser Demo" />
+  <meta property="og:description" content="Winter Snow, Cozy To-Do Sticky Note with rooftop fireworks, 4-Tier Stall Architecture, free taskbar drag & Ghost mode. Play free in browser or get 25% OFF on itch.io!" />
+  <meta property="og:image" content="https://mahui1982320-svg.github.io/night-market-game/assets/cover_630x500.png" />
+  <style>
+    :root {
+      --bg: #0f1224;
+      --card: #191d36;
+      --border: #3a3f68;
+      --gold: #ffcf5c;
+      --coral: #ff6b6b;
+      --text: #f6f2e8;
+      --muted: #b8bdd9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top, #1f234a 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 16px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; margin-bottom: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 27px; color: var(--gold); letter-spacing: 0.4px; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      font-weight: 700; border-radius: 10px; padding: 11px 18px; font-size: 14px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b6b, #ff924c); color: #fff;
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.35);
+    }
+    .btn-secondary { background: #272b4f; color: var(--gold); border: 1px solid var(--border); }
+    .badge {
+      background: #2a1d2b; color: #ffad87; border: 1px solid #ff6b6b;
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700;
+    }
+    .player-shell {
+      background: #0b0c18; border: 2px solid var(--border); border-radius: 14px;
+      overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52);
+    }
+    .player-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; background: #171a30; border-bottom: 1px solid #2b2f52;
+      font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 8px;
+    }
+    .player-bar strong { color: var(--gold); }
+    .iframe-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0d0f20; }
+    .iframe-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .promo-banner {
+      margin-top: 18px;
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.15), rgba(255, 207, 92, 0.1));
+      border: 1px solid rgba(255, 207, 92, 0.45); border-radius: 14px;
+      padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 14px;
+    }
+    .promo-banner h2 { margin: 0 0 6px; font-size: 18px; color: var(--gold); }
+    .promo-banner p { margin: 0; font-size: 14px; color: var(--text); line-height: 1.5; max-width: 700px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px; margin-top: 22px;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card img { width: 100%; border-radius: 8px; display: block; margin-bottom: 10px; }
+    .card h3 { margin: 0 0 6px; font-size: 15px; color: var(--gold); }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    footer { margin-top: 28px; text-align: center; color: #878db2; font-size: 12px; }
+    footer a { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Night Market · 夜市小摊 <span style="font-size:15px;color:#9fd8ff;">v0.4.0 Winter Update</span></h1>
+        <p>Cozy desktop idle food stall — Winter Snow, To-Do fireworks, free drag &amp; Ghost click-through</p>
+      </div>
+      <div class="cta-row">
+        <span class="badge">WINTER SALE · 25% OFF ($2.99)</span>
+        <a class="btn btn-primary" href="https://lanternbytes.itch.io/night-market" target="_blank" rel="noopener">Get Full Desktop Edition →</a>
+      </div>
+    </header>
+
+    <section class="player-shell">
+      <div class="player-bar">
+        <span><strong>Playable Browser Demo (v0.4.0)</strong> — Try Winter Snow, tick off a To-Do for fireworks, pet animals &amp; switch EN / 中文!</span>
+        <a class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" href="play/index.html" target="_blank" rel="noopener">Open Fullscreen ↗</a>
+      </div>
+      <div class="iframe-wrap">
+        <iframe src="play/index.html" title="Night Market v0.4.0 Free Browser Demo" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      </div>
+    </section>
+
+    <section class="promo-banner">
+      <div>
+        <h2>Adopt the Full Transparent Desktop Edition on Windows &amp; macOS</h2>
+        <p>Slide your stall anywhere along your real taskbar, toggle <strong>Ghost click-through</strong> whenever you need the space behind it, evolve across <strong>4 Stall Architecture Tiers</strong> up to the Grand Night Pavilion, unlock all <strong>8 snacks, 12 visitors, 16 badges &amp; 4-track ambient sound mixer</strong> (~3% CPU).</p>
+      </div>
+      <a class="btn btn-primary" href="https://lanternbytes.itch.io/night-market" target="_blank" rel="noopener">Buy on itch.io ($2.99 Sale) →</a>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <img src="assets/gif_01_winter_snow_stall.gif" alt="Winter Snow and 4-Tier Grand Night Pavilion" />
+        <h3>Winter Snow &amp; 4-Tier Stall Evolution</h3>
+        <p>Watch gentle snow dust your eaves as your stall evolves from a Wooden Street Cart into a glowing Grand Night Pavilion.</p>
+      </div>
+      <div class="card">
+        <img src="assets/gif_02_todo_and_petting.gif" alt="Cozy To-Do Sticky Note with pixel fireworks" />
+        <h3>To-Do Sticky Note &amp; Firework Rewards</h3>
+        <p>Pin today's tasks beside your stall — every item you check off launches rooftop pixel fireworks and rewards bonus coins!</p>
+      </div>
+      <div class="card">
+        <img src="assets/gif_03_drag_ghost_desktop.gif" alt="Free taskbar drag, Mini Pill HUD and Ghost mode" />
+        <h3>Free Taskbar Drag &amp; Ghost Peek-Through</h3>
+        <p>Slide Left, Center, or Right along your taskbar, collapse to a 36px Mini Pill, or hit Ghost for 100% click-through.</p>
+      </div>
+    </section>
+
+    <footer>
+      Made by LanternBytes · <a href="https://lanternbytes.itch.io/night-market" target="_blank" rel="noopener">Official itch.io Store Page (Free 30-Min Desktop Demo &amp; Full Edition)</a>
+    </footer>
+  </div>
+</body>
+</html>
