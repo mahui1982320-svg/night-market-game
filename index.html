@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Night Market v0.6.0 — Free Browser Demo | Cozy Desktop Idle</title>
-  <meta name="description" content="Play Night Market v0.6.0 free in your browser! A cozy pixel-art night-market stall with Cozy Start, a Sticker Book of 12 animal friends, and a warm While you were away offline report." />
-  <meta property="og:title" content="Night Market v0.6.0 — Cozy Start &amp; Sticker Book (Free Browser Demo)" />
-  <meta property="og:description" content="Meet cute animal guests, pet them for tips, collect stickers, and grow your stall. Play free in your browser, or get the Full Desktop Edition for $2.99 (25% OFF Winter Sale, Windows &amp; macOS)." />
+  <title>Night Market — Free Browser Demo v0.7.0</title>
+  <meta name="description" content="Run a tiny boba stall in your browser. Pet a guest for a tip and grow your street. See how Night Market sits beside your work on Windows and Mac." />
+  <meta property="og:title" content="Night Market — Free Browser Demo v0.7.0" />
+  <meta property="og:description" content="Your first guest is waiting. Make boba, earn a tip and upgrade your stall." />
   <meta property="og:image" content="https://mahui1982320-svg.github.io/night-market-game/assets/cover_630x500.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <style>
@@ -46,10 +46,6 @@
       box-shadow: 0 6px 20px rgba(255, 107, 107, 0.35);
     }
     .btn-secondary { background: #272b4f; color: var(--gold); border: 1px solid var(--border); }
-    .badge {
-      background: #2a1d2b; color: #ffad87; border: 1px solid #ff6b6b;
-      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700;
-    }
     .player-shell {
       background: #0b0c18; border: 2px solid var(--border); border-radius: 14px;
       overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52);
@@ -71,90 +67,32 @@
     }
     .promo-banner h2 { margin: 0 0 6px; font-size: 18px; color: var(--gold); }
     .promo-banner p { margin: 0; font-size: 14px; color: var(--text); line-height: 1.5; max-width: 700px; }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px; margin-top: 22px;
-    }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .card img { width: 100%; border-radius: 8px; display: block; margin-bottom: 10px; }
-    .card h3 { margin: 0 0 6px; font-size: 15px; color: var(--gold); }
-    .card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
-    .steps { margin: 22px 0 0; padding: 16px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
-    .steps h2 { margin: 0 0 8px; font-size: 17px; color: var(--gold); }
-    .steps ol { margin: 0; padding-left: 20px; color: var(--text); font-size: 14px; line-height: 1.7; }
-    .steps li strong { color: var(--gold); }
-    footer { margin-top: 28px; text-align: center; color: #878db2; font-size: 12px; line-height: 1.7; }
-    footer a { color: var(--gold); }
+    figure { margin: 20px 0 0; }
+    figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+    figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .promo-banner a { color: var(--gold); }
+    .btn-secondary:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    @media (max-width: 480px) { .wrap { padding: 12px 10px 32px; } header { margin-bottom: 12px; } .brand h1 { font-size: 23px; } }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div class="brand">
-        <h1>Night Market <span style="font-size:15px;color:#9fd8ff;">v0.6.0 Cozy Start &amp; Sticker Book Update</span></h1>
-        <p>A tiny lantern-lit night-market stall — cute animal guests, headpats, stickers, and a quiet desktop companion.</p>
-      </div>
-      <div class="cta-row">
-        <span class="badge">WINTER SALE · 25% OFF ($2.99, reg. $3.99)</span>
-        <a class="btn btn-primary" href="https://lanternbytes.itch.io/night-market" target="_blank" rel="noopener">Get Full Desktop Edition →</a>
-      </div>
-    </header>
-
-    <section class="player-shell">
-      <div class="player-bar">
-        <span><strong>Playable Browser Demo (v0.6.0, English only)</strong> — Play free in 30 seconds! Meet a guest, give a headpat, unlock your first upgrade, and collect stickers.</span>
-        <a class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" href="play/index.html" target="_blank" rel="noopener">Open Fullscreen ↗</a>
-      </div>
-      <div class="iframe-wrap">
-        <iframe src="play/index.html" title="Night Market v0.6.0 Free Browser Demo" allow="autoplay; fullscreen" allowfullscreen></iframe>
-      </div>
-    </section>
-
-    <section class="steps">
-      <h2>How it plays in 30 seconds</h2>
-      <ol>
-        <li><strong>Meet a guest</strong> — a tabby cat walks up in about a second and orders boba tea.</li>
-        <li><strong>Give a headpat</strong> — tap any animal guest for hearts and a tip (a bouncing heart shows you who to pet).</li>
-        <li><strong>Unlock your first upgrade</strong> — the ★ Cozy Start card walks you through all three steps, with +5 / +5 / +20 bonus coins along the way.</li>
-        <li><strong>Collect stickers</strong> — every new friend becomes a pastel sticker in your Sticker Book; 5 friends pays a +60 coin album bonus.</li>
-      </ol>
-    </section>
-
-    <section class="promo-banner">
-      <div>
-        <h2>Keep your stall &amp; all guests forever — $2.99 (Winter Sale -25%)</h2>
-        <p>The <strong>Full Desktop Edition</strong> ($2.99, reg. $3.99, one-time purchase, no subscription, Windows &amp; macOS) lives transparently along the bottom of your real desktop — click-through anywhere outside the stall — and includes all <strong>12 animal stickers, 8 snacks, 8 decorations, 4 stall tiers, 4 weathers, 4 ambient tracks &amp; 16 badges</strong>, plus <strong>"While you were away…" offline earnings for up to 8 hours</strong>. Runs at around 1% idle CPU on Apple Silicon (measured). English only, no ads, no accounts.</p>
-      </div>
-      <a class="btn btn-primary" href="https://lanternbytes.itch.io/night-market" target="_blank" rel="noopener">Buy on itch.io ($2.99 Sale) →</a>
-    </section>
-
-    <section class="grid">
-      <div class="card">
-        <img src="assets/gif_01_cozy_start_heart_hint.gif" alt="Cozy Start goal card and bouncing heart headpat hint in Night Market v0.6.0" />
-        <h3>★ Cozy Start — A Cozy First Minute</h3>
-        <p>Your first animal guest arrives in about a second. A gentle 3-step card walks you through serving your first guest, petting for a tip, and buying your first upgrade — with a small coin gift at every step (+5 / +5 / +20).</p>
-      </div>
-      <div class="card">
-        <img src="assets/02_sticker_book.png" alt="Sticker Book with collected animal stickers in Night Market v0.6.0" />
-        <h3>Sticker Book — Collect All 12 Friends</h3>
-        <p>Every new animal becomes a pastel die-cut sticker with its first-met date, visits, favorite snack, and a tiny bio. New stickers pay a welcome tip, and album milestones at 5 / 8 / 12 friends pay +60 / +150 / +400 coins.</p>
-      </div>
-      <div class="card">
-        <img src="assets/03_while_you_were_away.png" alt="While you were away offline report card in Night Market v0.6.0" />
-        <h3>"While you were away…" — Cozy Offline Progress</h3>
-        <p>Come back after an hour or a day to a warm summary card — how long your lanterns stayed on and how many coins your stall earned — while the coins stream into your counter. The Desktop Edition keeps earning for up to 8 hours while you are away.</p>
-      </div>
-      <div class="card">
-        <img src="assets/05_grand_pavilion_winter.png" alt="Grand Night Pavilion in Winter Snow with the OPEN neon sign" />
-        <h3>Grow Into a Grand Night Pavilion</h3>
-        <p>Upgrade 8 snacks, 4 stall tiers (+65% income), 8 visible decorations, Winter Snow and 3 more weathers, and a 4-track ambient mixer while you work, study, or unwind.</p>
-      </div>
-    </section>
-
-    <footer>
-      Made by LanternBytes · <a href="https://lanternbytes.itch.io/night-market" target="_blank" rel="noopener">Official itch.io Store Page (Free 30-Min Desktop Demo &amp; Full Edition)</a><br />
-      <a href="https://lanternbytes.itch.io/night-market-demo" target="_blank" rel="noopener">Also play the Free Browser Demo on itch.io →</a>
-    </footer>
-  </div>
-</body>
-</html>
+<body><main class="wrap">
+  <header><div class="brand">
+    <h1>Night Market</h1>
+    <p>Free browser demo · v0.7.0</p>
+  </div></header>
+  <section class="player-shell" aria-label="Free browser game">
+    <div class="player-bar">
+      <span><strong>Your first order cooks itself.</strong> Click the guest by the counter for a tip. At 40 coins, open Shop and buy Faster cooking.</span>
+      <a class="btn btn-secondary" href="play/index.html" target="_blank" rel="noopener">Open a larger player ↗</a>
+    </div>
+    <div class="iframe-wrap"><iframe src="play/index.html" title="Night Market v0.7.0 free browser demo" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+  </section>
+  <section class="promo-banner"><div>
+    <h2>Keep a market beside your work</h2>
+    <p>Here, the market lives in a browser tab. The Windows and Mac edition sits along the edge of your desktop. Write a note while guests order boba, switch on Ghost to click through the stall, and return to up to eight hours of offline coins.</p>
+    <p style="margin-top:10px"><a href="https://lanternbytes.itch.io/night-market?utm_source=github_pages&amp;utm_medium=demo_page&amp;utm_campaign=nm_v070_desktop" target="_blank" rel="noopener"><strong>See the desktop edition and price →</strong></a></p>
+  </div></section>
+  <figure><img src="assets/desktop-strip-v070.png" width="1920" height="1080" alt="The desktop market strip along the bottom of a clean wallpaper."><figcaption>Desktop mode. The transparent street leaves room for your other windows.</figcaption></figure>
+  <p>Browser progress stays in this browser. To try the transparent strip first, <a style="color:var(--gold)" href="https://lanternbytes.itch.io/night-market?utm_source=github_pages&amp;utm_medium=desktop_trial&amp;utm_campaign=nm_v070_desktop#demo" target="_blank" rel="noopener">get the free 30-minute desktop trial</a>. A fresh full-edition save on the same computer picks up that trial.</p>
+  <footer>Made by LanternBytes · <a style="color:var(--gold)" href="https://lanternbytes.itch.io/night-market-demo?utm_source=github_pages&amp;utm_medium=alternate_player&amp;utm_campaign=nm_v070_desktop">Play the free demo on itch.io</a></footer>
+</main></body></html>
