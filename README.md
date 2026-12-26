@@ -1,16 +1,20 @@
-# Night Market — v0.6.0 "Cozy Start & Sticker Book"
+# Night Market — v0.8.0 "Lantern Lane"
 
 ![Night Market Cover](assets/cover_630x500.png)
 
 **A cozy pixel-art night-market stall that lives transparently along the bottom of your desktop — cute animal guests wander in, you pet them for tips, collect their stickers, and grow your stall while you work, study, or unwind.**
 
-- **Play Free Right Now in Your Browser (v0.6.0, English only, no download):** https://mahui1982320-svg.github.io/night-market-game/
+- **Play Free Right Now in Your Browser (v0.8.0, English by default, no download):** https://mahui1982320-svg.github.io/night-market-game/
 - **Full Desktop Edition & Free 30-Min Desktop Demo (Windows & macOS — 25% OFF Winter Sale, $2.99, reg. $3.99):** https://lanternbytes.itch.io/night-market
 - **Free Browser Demo on itch.io:** https://lanternbytes.itch.io/night-market-demo
 
 ![Cozy Start and bouncing heart headpat hint](assets/gif_01_cozy_start_heart_hint.gif)
 
-## What's New in v0.6.0
+## Lantern Lane
+
+Mimi returns for her usual milk tea. Greet her and she remembers. Her sketches appear on the counter as you grow a street around the stall. Open the Lantern Lounge and watch her take an extra tea to a friend. Choose English or Simplified Chinese in Settings.
+
+## Earlier additions in v0.6.0
 - **Cozy Start (a cozy first minute):** Your first animal guest arrives in about a second, and a gentle 3-step goal card walks you through serving your first guest, petting a guest for a tip, and buying your first upgrade (+5 / +5 / +20 bonus coins).
 - **Sticker Book — collect all 12 friends:** Every new animal becomes a pastel die-cut sticker with its first-met date, visits, favorite snack, and a tiny bio. New stickers pay a welcome tip (+12 coins, rare friends +30), with album milestones at 5 / 8 / 12 friends (+60 / +150 / +400 coins).
 - **"While you were away…" offline report:** Come back to a warm summary card showing how long your lanterns stayed on and how many coins your stall earned while you were away (up to 8 hours on the Desktop Edition).
