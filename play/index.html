@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Night Market</title>
+		<title>Night Market — Free Browser Demo</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -11,83 +11,285 @@ html, body, #canvas {
 	border: 0;
 }
 
+html, body {
+	width: 100%;
+	height: 100%;
+	background: #121024;
+	overflow: hidden;
+}
+
 body {
-	color: white;
-	background-color: black;
+	color: #fff6e4;
+	background: #121024;
 	overflow: hidden;
 	touch-action: none;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 #canvas {
 	display: block;
+	max-width: 100vw;
+	max-height: 100vh;
+	position: relative;
+	z-index: 1;
 }
 
 #canvas:focus {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
+/* ---- v0.8.1 themed loading screen: progress, stage hints, stall auto-resume and manual retry ---- */
+#nm-load {
+	position: fixed;
+	inset: 0;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 18px;
+	box-sizing: border-box;
+	background:
+		radial-gradient(circle at 82% 20%, rgba(255, 214, 140, 0.22) 0%, rgba(255, 214, 140, 0.0) 22%),
+		radial-gradient(circle at 14% 82%, rgba(255, 132, 96, 0.14) 0%, rgba(255, 132, 96, 0.0) 32%),
+		linear-gradient(180deg, #151231 0%, #1d1840 46%, #2b1a3d 100%);
+	color: #fff6e4;
+	transition: opacity 0.32s ease;
+}
+#nm-load.nm-hide {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.nm-sky {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+.nm-star {
+	position: absolute;
+	width: 3px;
+	height: 3px;
+	border-radius: 50%;
+	background: #ffe9b8;
+	opacity: 0.55;
+	animation: nm-twinkle 2.8s ease-in-out infinite;
+}
+.nm-star.s1 { left: 9%; top: 14%; animation-delay: 0s; }
+.nm-star.s2 { left: 22%; top: 8%; width: 2px; height: 2px; animation-delay: 0.7s; }
+.nm-star.s3 { left: 36%; top: 18%; animation-delay: 1.3s; }
+.nm-star.s4 { left: 71%; top: 9%; width: 2px; height: 2px; animation-delay: 0.4s; }
+.nm-star.s5 { left: 88%; top: 26%; animation-delay: 1.7s; }
+.nm-star.s6 { left: 64%; top: 24%; width: 2px; height: 2px; animation-delay: 1.1s; }
+.nm-star.s7 { left: 48%; top: 6%; width: 2px; height: 2px; animation-delay: 2.1s; }
+.nm-star.s8 { left: 93%; top: 8%; width: 2px; height: 2px; animation-delay: 0.9s; }
+.nm-moon {
+	position: absolute;
+	right: 11%;
+	top: 11%;
+	width: 74px;
+	height: 74px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 38% 36%, #fff3c9 0%, #ffd98a 58%, #eeb35f 100%);
+	box-shadow: 0 0 42px rgba(255, 214, 138, 0.38);
+	opacity: 0.92;
+}
+.nm-string {
 	position: absolute;
 	left: 0;
 	right: 0;
+	top: 30px;
+	height: 2px;
+	background: linear-gradient(90deg, rgba(255, 205, 120, 0) 0%, rgba(255, 205, 120, 0.38) 18%, rgba(255, 205, 120, 0.38) 82%, rgba(255, 205, 120, 0) 100%);
+	transform: rotate(-2.2deg);
+	transform-origin: center;
+	opacity: 0.8;
 }
+.nm-lantern {
+	position: absolute;
+	top: 34px;
+	width: 14px;
+	height: 20px;
+	border-radius: 4px;
+	background: linear-gradient(180deg, #ffe08f 0%, #ffb24d 62%, #e9823a 100%);
+	box-shadow: 0 0 16px rgba(255, 176, 80, 0.55);
+	transform-origin: center top;
+	animation: nm-sway 3.6s ease-in-out infinite;
+	opacity: 0.95;
+}
+.nm-lantern::before {
+	content: "";
+	position: absolute;
+	left: 6px;
+	top: -34px;
+	width: 1px;
+	height: 34px;
+	background: rgba(255, 205, 120, 0.45);
+}
+.nm-lantern.l1 { left: 10%; }
+.nm-lantern.l2 { left: 24%; top: 29px; animation-delay: 0.6s; }
+.nm-lantern.l3 { left: 39%; top: 39px; animation-delay: 1.2s; }
+.nm-lantern.l4 { left: 61%; top: 29px; animation-delay: 0.3s; }
+.nm-lantern.l5 { left: 76%; top: 40px; animation-delay: 1.5s; }
+.nm-lantern.l6 { left: 92%; top: 26px; animation-delay: 0.9s; }
 
-#status, #status-splash {
+.nm-card {
+	position: relative;
+	width: min(440px, 100%);
+	padding: 26px 26px 20px;
+	box-sizing: border-box;
+	border-radius: 16px;
+	border: 2px solid rgba(255, 200, 110, 0.55);
+	background: linear-gradient(180deg, rgba(24, 18, 46, 0.94) 0%, rgba(17, 13, 34, 0.96) 100%);
+	box-shadow: 0 22px 60px rgba(4, 3, 12, 0.6), inset 0 0 0 1px rgba(255, 236, 200, 0.05);
+	text-align: center;
+}
+.nm-kicker {
+	font-size: 11px;
+	letter-spacing: 3px;
+	text-transform: uppercase;
+	color: #ffcf6b;
+	opacity: 0.9;
+	margin-bottom: 4px;
+}
+.nm-card h1 {
+	margin: 0;
+	font-size: 34px;
+	line-height: 1.15;
+	letter-spacing: 0.4px;
+	color: #ffd77f;
+	text-shadow: 0 2px 0 rgba(120, 56, 28, 0.8);
+}
+.nm-sub {
+	margin: 8px 0 16px;
+	min-height: 20px;
+	font-size: 14px;
+	color: #f4e9d4;
+}
+.nm-bar {
+	position: relative;
+	height: 14px;
+	border-radius: 999px;
+	background: rgba(9, 7, 20, 0.85);
+	border: 1px solid rgba(255, 196, 108, 0.55);
+	overflow: hidden;
+	box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+.nm-fill {
+	position: absolute;
+	left: 0;
 	top: 0;
 	bottom: 0;
+	width: 0%;
+	border-radius: 999px;
+	background: linear-gradient(90deg, #ff8a5c 0%, #ffb454 52%, #ffd978 100%);
+	box-shadow: 0 0 14px rgba(255, 190, 96, 0.55);
+	transition: width 0.18s ease-out;
 }
-
-#status {
-	background-color: #242424;
+.nm-fill.nm-indeterminate {
+	width: 34%;
+	animation: nm-slide 1.2s ease-in-out infinite;
+}
+.nm-meta {
 	display: flex;
-	flex-direction: column;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 8px;
+	font-size: 12px;
+	color: #ffdca0;
+	font-variant-numeric: tabular-nums;
+}
+.nm-meta #nm-pct {
+	font-weight: 700;
+	color: #ffd77f;
+}
+.nm-meta #nm-bytes {
+	color: #d9cde6;
+}
+.nm-hint {
+	margin: 14px 0 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #bdb3d4;
+}
+.nm-stall {
+	margin: 12px 0 0;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background: rgba(255, 170, 70, 0.14);
+	border: 1px solid rgba(255, 186, 96, 0.45);
+	color: #ffe2ad;
+	font-size: 12px;
+	line-height: 1.45;
+}
+.nm-error {
+	margin: 12px 0 0;
+	padding: 10px 12px;
+	border-radius: 8px;
+	background: rgba(190, 70, 80, 0.2);
+	border: 1px solid rgba(255, 130, 130, 0.55);
+	color: #ffd7d7;
+	font-size: 12px;
+	line-height: 1.5;
+	white-space: pre-line;
+	word-break: break-word;
+}
+.nm-error strong {
+	display: block;
+	font-size: 14px;
+	margin-bottom: 2px;
+	color: #fff0f0;
+}
+.nm-actions {
+	display: flex;
 	justify-content: center;
-	align-items: center;
-	visibility: hidden;
+	gap: 10px;
+	margin-top: 16px;
 }
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
+.nm-btn {
+	appearance: none;
+	border: 1px solid rgba(255, 200, 110, 0.6);
+	border-radius: 9px;
+	padding: 8px 16px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #fff6e4;
+	background: rgba(60, 40, 72, 0.85);
+	cursor: pointer;
 }
-
-#status-splash.show-image--false {
-	display: none;
+.nm-btn:hover, .nm-btn:focus-visible {
+	background: rgba(96, 58, 84, 0.95);
+	border-color: #ffd77f;
+	outline: none;
 }
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
+.nm-btn.nm-primary {
+	background: linear-gradient(180deg, #e2704d 0%, #b9503c 100%);
+	border-color: rgba(255, 210, 140, 0.85);
 }
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
+.nm-btn.nm-primary:hover, .nm-btn.nm-primary:focus-visible {
+	background: linear-gradient(180deg, #f07d57 0%, #c95a44 100%);
 }
+.nm-btn[hidden] { display: none; }
 
-#status-progress, #status-notice {
-	display: none;
+@keyframes nm-slide {
+	0% { left: -36%; }
+	100% { left: 102%; }
 }
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+@keyframes nm-twinkle {
+	0%, 100% { opacity: 0.25; }
+	50% { opacity: 0.9; }
 }
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
+@keyframes nm-sway {
+	0%, 100% { transform: rotate(-4deg); }
+	50% { transform: rotate(4deg); }
+}
+@media (max-width: 520px) {
+	.nm-card { padding: 20px 16px 16px; }
+	.nm-card h1 { font-size: 28px; }
+	.nm-moon { width: 54px; height: 54px; right: 8%; top: 8%; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.nm-star, .nm-lantern, .nm-fill.nm-indeterminate { animation: none; }
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -95,7 +297,7 @@ body {
 <style>html,body{width:100%;height:100%;background:#121024 !important;margin:0;padding:0;overflow:hidden;}#canvas{display:block;max-width:100vw;max-height:100vh;}</style>
 	</head>
 	<body>
-		<canvas id="canvas">
+		<canvas id="canvas" tabindex="0">
 			Your browser does not support the canvas tag.
 		</canvas>
 
@@ -103,116 +305,381 @@ body {
 			Your browser does not support JavaScript.
 		</noscript>
 
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+		<div id="nm-load" role="status" aria-live="polite">
+			<div class="nm-sky" aria-hidden="true">
+				<span class="nm-star s1"></span><span class="nm-star s2"></span><span class="nm-star s3"></span><span class="nm-star s4"></span>
+				<span class="nm-star s5"></span><span class="nm-star s6"></span><span class="nm-star s7"></span><span class="nm-star s8"></span>
+				<span class="nm-moon"></span>
+				<span class="nm-string"></span>
+				<span class="nm-lantern l1"></span><span class="nm-lantern l2"></span><span class="nm-lantern l3"></span>
+				<span class="nm-lantern l4"></span><span class="nm-lantern l5"></span><span class="nm-lantern l6"></span>
+			</div>
+			<div class="nm-card">
+				<div class="nm-kicker">LanternBytes</div>
+				<h1>Night Market</h1>
+				<p class="nm-sub" id="nm-stage">Preparing the night market…</p>
+				<div class="nm-bar" id="nm-bar" role="progressbar" aria-label="Loading Night Market" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+					<div class="nm-fill" id="nm-fill"></div>
+				</div>
+				<div class="nm-meta">
+					<span id="nm-pct">0%</span>
+					<span id="nm-bytes"></span>
+					<span id="nm-time">0s</span>
+				</div>
+				<p class="nm-hint" id="nm-hint">First visit downloads the game engine once (about 10 MB compressed on most connections). It stays cached in your browser for next time.</p>
+				<p class="nm-stall" id="nm-stall" hidden></p>
+				<div class="nm-error" id="nm-error" hidden></div>
+				<div class="nm-actions">
+					<button id="nm-retry" class="nm-btn" type="button">Retry</button>
+					<button id="nm-reload" class="nm-btn nm-primary" type="button">Reload page</button>
+				</div>
+			</div>
 		</div>
 
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1363860,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+		</script>
+		<script>
+/* Night Market v0.8.1 web loader.
+ * - Tracks real download progress for the engine (.wasm) and game data (.pck).
+ * - Detects stalled connections (no bytes for 12 s by default) and automatically resumes with HTTP Range
+ *   requests, so the 32 MB engine download never sits frozen forever like a plain fetch() does.
+ * - Shows stage hints, percentage, bytes, elapsed time and manual Retry / Reload buttons. */
+(function () {
+	const NM = window.__NM = {
+		stallMs: 12000,
+		maxAttempts: 12,
+		fileSizes: {},
+		files: {},
+		phase: 'preparing',
+		progress: { current: 0, total: 0 },
+		startedAt: Date.now(),
+		lastByteAt: 0,
+		fatal: '',
+		attemptLog: [],
+	};
+	try {
+		const q = new URLSearchParams(location.search);
+		const ms = parseInt(q.get('nm_stall_ms') || '', 10);
+		if (ms >= 300 && ms <= 120000) NM.stallMs = ms;
+		const ma = parseInt(q.get('nm_max_attempts') || '', 10);
+		if (ma >= 1 && ma <= 40) NM.maxAttempts = ma;
+	} catch (e) { /* ignore */ }
+
+	const sizes = (GODOT_CONFIG && GODOT_CONFIG.fileSizes) || {};
+	for (const key of Object.keys(sizes)) {
+		const name = key.split('/').pop();
+		NM.fileSizes[name] = sizes[key] || 0;
+	}
+
+	const stageEl = document.getElementById('nm-stage');
+	const barEl = document.getElementById('nm-bar');
+	const fillEl = document.getElementById('nm-fill');
+	const pctEl = document.getElementById('nm-pct');
+	const bytesEl = document.getElementById('nm-bytes');
+	const timeEl = document.getElementById('nm-time');
+	const hintEl = document.getElementById('nm-hint');
+	const stallEl = document.getElementById('nm-stall');
+	const errorEl = document.getElementById('nm-error');
+	const retryEl = document.getElementById('nm-retry');
+	const reloadEl = document.getElementById('nm-reload');
+	const overlayEl = document.getElementById('nm-load');
+	let hidden = false;
+
+	function fmtMB(bytes) {
+		return (bytes / 1000000).toFixed(1) + ' MB';
+	}
+
+	function jobSummary() {
+		let loaded = 0, total = 0, engLoaded = 0, engTotal = 0, dataLoaded = 0, dataTotal = 0;
+		for (const f of Object.keys(NM.fileSizes)) {
+			const sz = NM.fileSizes[f] || 0;
+			const job = NM.files[f];
+			total += sz;
+			if (/\.wasm$/i.test(f)) engTotal += sz; else dataTotal += sz;
+			if (job) {
+				const l = sz > 0 ? Math.min(job.loaded || 0, sz) : (job.loaded || 0);
+				loaded += l;
+				if (/\.wasm$/i.test(f)) engLoaded += l; else dataLoaded += l;
+			}
+		}
+		// Engine onProgress fallback (if the native loader reports more than our wrapper for any reason).
+		if (NM.progress && NM.progress.current > loaded && NM.progress.total > 0) {
+			loaded = Math.min(NM.progress.current, Math.max(total, NM.progress.total));
+		}
+		if (total <= 0 && NM.progress.total > 0) total = NM.progress.total;
+		return { loaded, total, engLoaded, engTotal, dataLoaded, dataTotal };
+	}
+
+	function render() {
+		if (hidden) return;
+		const s = jobSummary();
+		const allDone = s.total > 0 && s.loaded >= s.total;
+		const pct = (NM.phase === 'running' || allDone) ? 100 : (s.total > 0 ? Math.min(99, Math.floor(s.loaded / s.total * 100)) : 0);
+		fillEl.style.width = pct + '%';
+		fillEl.classList.remove('nm-indeterminate');
+		barEl.setAttribute('aria-valuenow', String(pct));
+		pctEl.textContent = pct + '%';
+		if (s.total > 0) {
+			bytesEl.textContent = fmtMB(Math.min(s.loaded, s.total)) + ' / ' + fmtMB(s.total);
+		} else {
+			bytesEl.textContent = s.loaded > 0 ? fmtMB(s.loaded) : '';
+		}
+		const secs = Math.max(0, Math.round((Date.now() - NM.startedAt) / 1000));
+		timeEl.textContent = secs + 's';
+
+		let stage = 'Preparing the night market…';
+		let troubleJob = null;
+		for (const f of Object.keys(NM.files)) {
+			const j = NM.files[f];
+			if (j && !j.done && (j.error || j.stalled)) troubleJob = j;
+		}
+		if (NM.fatal) {
+			stage = 'The night market could not load.';
+		} else if (NM.phase === 'running' || allDone) {
+			stage = 'Starting the night market…';
+		} else if (troubleJob) {
+			stage = troubleJob.stalled ? 'Connection paused — resuming download…' : 'Connection interrupted — retrying…';
+		} else if (s.engTotal > 0 && s.engLoaded < s.engTotal) {
+			stage = (s.engLoaded > 0 || NM.progress.current > 0) ? 'Downloading game engine…' : 'Preparing the night market…';
+		} else if (s.dataTotal > 0 && s.dataLoaded < s.dataTotal) {
+			stage = 'Downloading game data…';
+		}
+		stageEl.textContent = stage;
+		overlayEl.setAttribute('aria-busy', NM.phase === 'running' ? 'false' : 'true');
+		barEl.setAttribute('aria-valuetext', stage + ' ' + pct + '%');
+
+		if (NM.fatal) {
+			stallEl.hidden = true;
+		} else if (troubleJob) {
+			stallEl.hidden = false;
+			const secs2 = Math.round(NM.stallMs / 1000);
+			const nextTry = Math.min(troubleJob.attempt + 1, NM.maxAttempts);
+			stallEl.textContent = troubleJob.stalled
+				? 'No data arrived for ' + secs2 + 's. Resuming automatically (attempt ' + nextTry + ' of ' + NM.maxAttempts + ') — no need to reload.'
+				: 'The connection dropped. Retrying automatically (attempt ' + nextTry + ' of ' + NM.maxAttempts + ') and keeping the ' + fmtMB(troubleJob.loaded) + ' already received…';
+		} else if (NM.phase === 'preparing' && secs >= 8 && !NM.fatal) {
+			stallEl.hidden = false;
+			stallEl.textContent = 'Still connecting… you can wait a moment or press Retry.';
+		} else {
+			stallEl.hidden = true;
+		}
+
+		if (NM.fatal) {
+			errorEl.hidden = false;
+			errorEl.innerHTML = '';
+			const strong = document.createElement('strong');
+			strong.textContent = 'The night market could not load.';
+			errorEl.appendChild(strong);
+			errorEl.appendChild(document.createTextNode(NM.fatal));
+			retryEl.classList.add('nm-primary');
+			retryEl.hidden = false;
+			reloadEl.hidden = false;
+		} else {
+			errorEl.hidden = true;
+			retryEl.classList.remove('nm-primary');
+		}
+		if (secs >= 18 && !NM.fatal && !stalledJob) {
+			hintEl.textContent = 'Slow connection? Loading can take a minute on first visit. Press Retry if it looks stuck.';
+		}
+	}
+	NM.render = render;
+
+	function finishHide() {
+		if (hidden) return;
+		hidden = true;
+		overlayEl.classList.add('nm-hide');
+		setTimeout(function () { if (overlayEl.parentNode) overlayEl.parentNode.removeChild(overlayEl); }, 380);
+	}
+	NM.hide = finishHide;
+	NM.fail = function (msg) {
+		NM.fatal = String(msg || 'Unknown loading error.');
+		NM.phase = 'failed';
+		render();
+	};
+
+	/* ---- Range-resuming fetch wrapper for the engine files ---- */
+	const origFetch = window.fetch.bind(window);
+	NM.origFetch = origFetch;
+	NM.reset = function () { NM.files = {}; NM.phase = 'preparing'; NM.progress = { current: 0, total: 0 }; NM.fatal = ''; NM.startedAt = Date.now(); render(); };
+	NM.beginStart = function () { NM.phase = 'starting'; render(); };
+	NM.setRunning = function () { NM.phase = 'running'; render(); };
+	NM.trouble = function () {
+		for (const f of Object.keys(NM.files)) {
+			const j = NM.files[f];
+			if (j && !j.done && (j.error || j.stalled)) return j;
+		}
+		return null;
+	};
+
+	function makeResponse(chunks, received, contentType) {
+		const out = new Uint8Array(received);
+		let off = 0;
+		for (let i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
+		chunks.length = 0;
+		return new Response(out, { status: 200, statusText: 'OK', headers: { 'Content-Type': contentType, 'Content-Length': String(received) } });
+	}
+
+	async function nmFetchFile(url, file, expected) {
+		const job = { file: file, loaded: 0, total: expected || 0, attempt: 1, done: false, stalled: false, error: '' };
+		NM.files[file] = job;
+		render();
+		const chunks = [];
+		let received = 0;
+		let total = expected || 0;
+		let contentType = /\.wasm$/i.test(file) ? 'application/wasm' : 'application/octet-stream';
+		for (let attempt = 1; attempt <= NM.maxAttempts; attempt++) {
+			job.attempt = attempt;
+			job.stalled = false;
+			job.error = '';
+			const ctrl = new AbortController();
+			let stalled = false, timer = null;
+			const arm = function () {
+				clearTimeout(timer);
+				timer = setTimeout(function () { stalled = true; job.stalled = true; try { render(); } catch (e) {} ctrl.abort(); }, NM.stallMs);
+			};
+			try {
+				arm();
+				const hdrs = received > 0 ? { 'Range': 'bytes=' + received + '-' } : {};
+				const resp = await origFetch(url.href, { credentials: 'same-origin', headers: hdrs, signal: ctrl.signal, cache: 'default' });
+				arm();
+				if (!resp.ok) {
+					const err = new Error('HTTP ' + resp.status + ' while loading ' + file);
+					err.http = resp.status;
+					throw err;
+				}
+				if (received > 0 && resp.status !== 206) {
+					// Server ignored Range: restart this file cleanly.
+					chunks.length = 0; received = 0; job.loaded = 0; render();
+				}
+				if (resp.status === 206) {
+					const cr = resp.headers.get('content-range') || '';
+					const m = cr.match(/\/(\d+)\s*$/);
+					if (m) total = parseInt(m[1], 10);
+				} else if (!total) {
+					const cl = parseInt(resp.headers.get('content-length') || '', 10);
+					if (cl > 0 && !resp.headers.get('content-encoding')) total = cl;
+				}
+				job.total = total || job.total;
+				contentType = resp.headers.get('content-type') || contentType;
+				if (!resp.body || typeof resp.body.getReader !== 'function') {
+					const buf = new Uint8Array(await resp.arrayBuffer());
+					arm();
+					if (received === 0 || resp.status !== 206) { chunks.length = 0; received = 0; }
+					chunks.push(buf); received += buf.byteLength; job.loaded = received; render();
+					if (total && received < total) throw new Error('incomplete download ' + received + '/' + total);
+					clearTimeout(timer);
+					job.done = true; job.stalled = false;
+					return makeResponse(chunks, received, contentType);
+				}
+				const reader = resp.body.getReader();
+				for (;;) {
+					let r;
+					try {
+						r = await reader.read();
+					} catch (e) {
+						if (stalled || ctrl.signal.aborted) { const se = new Error('stalled'); se.stalled = true; throw se; }
+						throw e;
+					}
+					arm();
+					if (r.done) break;
+					const v = r.value;
+					if (!v || !v.byteLength) continue;
+					chunks.push(v);
+					received += v.byteLength;
+					job.loaded = received;
+					NM.lastByteAt = Date.now();
+					render();
+					if (total && received >= total) { try { reader.cancel(); } catch (e) {} break; }
+				}
+				clearTimeout(timer);
+				if (total && received < total) {
+					const ie = new Error('incomplete download ' + received + '/' + total);
+					ie.incomplete = true;
+					throw ie;
+				}
+				job.done = true; job.stalled = false; job.loaded = received; job.error = '';
+				NM.attemptLog.push({ file: file, attempt: attempt, bytes: received });
+				render();
+				return makeResponse(chunks, received, contentType);
+			} catch (err) {
+				clearTimeout(timer);
+				const msg = String((err && err.message) || err);
+				job.stalled = !!(stalled || (err && err.stalled));
+				job.error = msg;
+				NM.attemptLog.push({ file: file, attempt: attempt, error: msg, http: err && err.http, bytes: received, stalled: job.stalled });
+				render();
+				if (err && err.http && err.http >= 400 && err.http < 500 && err.http !== 408 && err.http !== 429) throw err;
+				if (attempt >= NM.maxAttempts) throw err;
+				await new Promise(function (res) { setTimeout(res, Math.min(350 * attempt, 1500)); });
+			}
+		}
+		throw new Error('Download failed for ' + file);
+	}
+
+	window.fetch = function (input, init) {
+		try {
+			const raw = typeof input === 'string' ? input : ((input && input.url) || '');
+			const u = new URL(raw, location.href);
+			const m = u.pathname.match(/^(?:.*\/)?([^\/]+\.(wasm|pck))$/i);
+			const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+			const ih = init && init.headers;
+			const hasCustomHeaders = !!ih && !(typeof ih === 'object' && !Array.isArray(ih) && Object.keys(ih).length === 0);
+			const hasSignal = !!(init && init.signal);
+			if (m && u.origin === location.origin && method === 'GET' && !hasCustomHeaders && !hasSignal) {
+				return nmFetchFile(u, m[1], NM.fileSizes[m[1]] || 0);
+			}
+		} catch (e) {
+			/* fall through to native fetch */
+		}
+		return origFetch(input, init);
+	};
+
+	retryEl.addEventListener('click', function () { window.location.reload(); });
+	reloadEl.addEventListener('click', function () { window.location.reload(); });
+	setInterval(function () { if (!hidden) render(); }, 250);
+	render();
+}());
+		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1358948,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
 (function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
+	const NM = window.__NM;
+	const engine = new Engine(GODOT_CONFIG);
 
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
+	function showFatal(err) {
+		console.error('[Night Market] load error:', err);
+		let msg = '';
+		if (err instanceof Error) msg = err.message;
+		else if (typeof err === 'string') msg = err;
+		else msg = 'An unknown error occurred.';
+		NM.fail(msg + (msg ? '\n' : '') + 'Check your connection and press Retry — your game progress is saved in this browser.');
 	}
 
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
 	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+		showFatal('This browser is missing a feature needed to run the game:\n' + missing.join('\n'));
+		return;
 	}
+
+	if (!window.fetch || !window.ReadableStream || !window.AbortController) {
+		showFatal('This browser is too old to run the game. Please update your browser and reload.');
+		return;
+	}
+
+	NM.beginStart();
+	engine.startGame({
+		'onProgress': function (current, total) {
+			if (current > 0 && total > 0) {
+				NM.progress = { current: current, total: total };
+				NM.render();
+			}
+		},
+	}).then(function () {
+		NM.setRunning();
+		NM.hide();
+	}, showFatal);
 }());
 		</script>
 	</body>
