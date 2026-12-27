@@ -440,7 +440,7 @@ const GODOT_THREADS_ENABLED = false;
 		} else if (NM.phase === 'running' || allDone) {
 			stage = 'Starting the night market…';
 		} else if (troubleJob) {
-			stage = troubleJob.stalled ? 'Connection paused — resuming download…' : 'Connection interrupted — retrying…';
+			stage = (troubleJob.stalled && !troubleJob.noRange) ? 'Connection paused — resuming download…' : 'Connection interrupted — retrying…';
 		} else if (s.engTotal > 0 && s.engLoaded < s.engTotal) {
 			stage = (s.engLoaded > 0 || NM.progress.current > 0) ? 'Downloading game engine…' : 'Preparing the night market…';
 		} else if (s.dataTotal > 0 && s.dataLoaded < s.dataTotal) {
@@ -456,9 +456,13 @@ const GODOT_THREADS_ENABLED = false;
 			stallEl.hidden = false;
 			const secs2 = Math.round(NM.stallMs / 1000);
 			const nextTry = Math.min(troubleJob.attempt + 1, NM.maxAttempts);
-			stallEl.textContent = troubleJob.stalled
-				? 'No data arrived for ' + secs2 + 's. Resuming automatically (attempt ' + nextTry + ' of ' + NM.maxAttempts + ') — no need to reload.'
-				: 'The connection dropped. Retrying automatically (attempt ' + nextTry + ' of ' + NM.maxAttempts + ') and keeping the ' + fmtMB(troubleJob.loaded) + ' already received…';
+			if (troubleJob.noRange) {
+				stallEl.textContent = 'The connection dropped. Restarting the download automatically (attempt ' + nextTry + ' of ' + NM.maxAttempts + ') — no need to reload.';
+			} else if (troubleJob.stalled) {
+				stallEl.textContent = 'No data arrived for ' + secs2 + 's. Resuming automatically (attempt ' + nextTry + ' of ' + NM.maxAttempts + ') — no need to reload.';
+			} else {
+				stallEl.textContent = 'The connection dropped. Retrying automatically (attempt ' + nextTry + ' of ' + NM.maxAttempts + ') and keeping the ' + fmtMB(troubleJob.loaded) + ' already received…';
+			}
 		} else if (NM.phase === 'preparing' && secs >= 8 && !NM.fatal) {
 			stallEl.hidden = false;
 			stallEl.textContent = 'Still connecting… you can wait a moment or press Retry.';
@@ -480,11 +484,15 @@ const GODOT_THREADS_ENABLED = false;
 			errorEl.hidden = true;
 			retryEl.classList.remove('nm-primary');
 		}
-		if (secs >= 18 && !NM.fatal && !stalledJob) {
+		if (secs >= 18 && !NM.fatal && !troubleJob) {
 			hintEl.textContent = 'Slow connection? Loading can take a minute on first visit. Press Retry if it looks stuck.';
+		} else if (secs < 18) {
+			hintEl.textContent = 'First visit downloads the game engine once (about 10 MB compressed on most connections). It stays cached in your browser for next time.';
 		}
 	}
 	NM.render = render;
+	// UI rendering must never be able to abort a download; keep a guarded variant for the fetch loops.
+	function safeRender() { try { render(); } catch (e) { /* console.warn(e); */ } }
 
 	function finishHide() {
 		if (hidden) return;
@@ -524,7 +532,7 @@ const GODOT_THREADS_ENABLED = false;
 	async function nmFetchFile(url, file, expected) {
 		const job = { file: file, loaded: 0, total: expected || 0, attempt: 1, done: false, stalled: false, error: '' };
 		NM.files[file] = job;
-		render();
+		safeRender();
 		const chunks = [];
 		let received = 0;
 		let total = expected || 0;
@@ -534,30 +542,45 @@ const GODOT_THREADS_ENABLED = false;
 			job.stalled = false;
 			job.error = '';
 			const ctrl = new AbortController();
-			let stalled = false, timer = null;
+			let stalled = false, timer = null, lastStatus = 0;
 			const arm = function () {
 				clearTimeout(timer);
-				timer = setTimeout(function () { stalled = true; job.stalled = true; try { render(); } catch (e) {} ctrl.abort(); }, NM.stallMs);
+				timer = setTimeout(function () { stalled = true; job.stalled = true; safeRender(); ctrl.abort(); }, NM.stallMs);
 			};
 			try {
 				arm();
-				const hdrs = received > 0 ? { 'Range': 'bytes=' + received + '-' } : {};
-				const resp = await origFetch(url.href, { credentials: 'same-origin', headers: hdrs, signal: ctrl.signal, cache: 'default' });
+				const useRange = received > 0 && !job.noRange;
+				const hdrs = useRange ? { 'Range': 'bytes=' + received + '-' } : {};
+				const resp = await origFetch(url.href, { credentials: 'same-origin', headers: hdrs, signal: ctrl.signal, cache: 'no-store' });
+				lastStatus = resp.status;
 				arm();
 				if (!resp.ok) {
 					const err = new Error('HTTP ' + resp.status + ' while loading ' + file);
 					err.http = resp.status;
 					throw err;
 				}
-				if (received > 0 && resp.status !== 206) {
-					// Server ignored Range: restart this file cleanly.
-					chunks.length = 0; received = 0; job.loaded = 0; render();
-				}
 				if (resp.status === 206) {
+					// HTTP Range is only usable when it addresses raw (uncompressed) file bytes.
+					// GitHub Pages (Fastly) and itch.io (Cloudflare) gzip index.wasm and apply Range to the
+					// compressed representation, so such a 206 cannot be spliced onto raw bytes already received.
+					const enc = (resp.headers.get('content-encoding') || '').toLowerCase();
 					const cr = resp.headers.get('content-range') || '';
 					const m = cr.match(/\/(\d+)\s*$/);
-					if (m) total = parseInt(m[1], 10);
-				} else if (!total) {
+					const crTotal = m ? parseInt(m[1], 10) : 0;
+					if ((enc && enc !== 'identity') || (crTotal > 0 && expected > 0 && crTotal !== expected)) {
+						job.noRange = true;
+						try { if (resp.body && resp.body.cancel) resp.body.cancel(); } catch (e) {}
+						chunks.length = 0; received = 0; job.loaded = 0;
+						const re = new Error('range-on-compressed');
+						re.rangeUnsupported = true;
+						throw re;
+					}
+					if (crTotal > 0) total = crTotal;
+				} else if (received > 0) {
+					// Server ignored Range: restart this file cleanly from zero.
+					chunks.length = 0; received = 0; job.loaded = 0; safeRender();
+				}
+				if (resp.status !== 206 && !total) {
 					const cl = parseInt(resp.headers.get('content-length') || '', 10);
 					if (cl > 0 && !resp.headers.get('content-encoding')) total = cl;
 				}
@@ -567,7 +590,7 @@ const GODOT_THREADS_ENABLED = false;
 					const buf = new Uint8Array(await resp.arrayBuffer());
 					arm();
 					if (received === 0 || resp.status !== 206) { chunks.length = 0; received = 0; }
-					chunks.push(buf); received += buf.byteLength; job.loaded = received; render();
+					chunks.push(buf); received += buf.byteLength; job.loaded = received; safeRender();
 					if (total && received < total) throw new Error('incomplete download ' + received + '/' + total);
 					clearTimeout(timer);
 					job.done = true; job.stalled = false;
@@ -590,7 +613,7 @@ const GODOT_THREADS_ENABLED = false;
 					received += v.byteLength;
 					job.loaded = received;
 					NM.lastByteAt = Date.now();
-					render();
+					safeRender();
 					if (total && received >= total) { try { reader.cancel(); } catch (e) {} break; }
 				}
 				clearTimeout(timer);
@@ -600,16 +623,16 @@ const GODOT_THREADS_ENABLED = false;
 					throw ie;
 				}
 				job.done = true; job.stalled = false; job.loaded = received; job.error = '';
-				NM.attemptLog.push({ file: file, attempt: attempt, bytes: received });
-				render();
+				NM.attemptLog.push({ file: file, attempt: attempt, status: lastStatus, bytes: received });
+				safeRender();
 				return makeResponse(chunks, received, contentType);
 			} catch (err) {
 				clearTimeout(timer);
 				const msg = String((err && err.message) || err);
 				job.stalled = !!(stalled || (err && err.stalled));
 				job.error = msg;
-				NM.attemptLog.push({ file: file, attempt: attempt, error: msg, http: err && err.http, bytes: received, stalled: job.stalled });
-				render();
+				NM.attemptLog.push({ file: file, attempt: attempt, status: lastStatus, error: msg, http: err && err.http, bytes: received, stalled: job.stalled, range_unsupported: !!(err && err.rangeUnsupported), no_range: !!job.noRange });
+				safeRender();
 				if (err && err.http && err.http >= 400 && err.http < 500 && err.http !== 408 && err.http !== 429) throw err;
 				if (attempt >= NM.maxAttempts) throw err;
 				await new Promise(function (res) { setTimeout(res, Math.min(350 * attempt, 1500)); });
@@ -638,7 +661,7 @@ const GODOT_THREADS_ENABLED = false;
 
 	retryEl.addEventListener('click', function () { window.location.reload(); });
 	reloadEl.addEventListener('click', function () { window.location.reload(); });
-	setInterval(function () { if (!hidden) render(); }, 250);
+	setInterval(function () { if (!hidden) safeRender(); }, 250);
 	render();
 }());
 		</script>
