@@ -358,6 +358,7 @@ const GODOT_THREADS_ENABLED = false;
 		lastByteAt: 0,
 		fatal: '',
 		attemptLog: [],
+		v: '',
 	};
 	try {
 		const q = new URLSearchParams(location.search);
@@ -365,7 +366,24 @@ const GODOT_THREADS_ENABLED = false;
 		if (ms >= 300 && ms <= 120000) NM.stallMs = ms;
 		const ma = parseInt(q.get('nm_max_attempts') || '', 10);
 		if (ma >= 1 && ma <= 40) NM.maxAttempts = ma;
+		NM.v = q.get('v') || '';
 	} catch (e) { /* ignore */ }
+	// itch.io serves HTML5 embed files at index.*?v=TOKEN; propagate the token to every engine asset
+	// (engine script, wasm, pck, audio worklets) so embeds work even when the unversioned path is not cached.
+	try {
+		if (window.AudioWorklet && AudioWorklet.prototype && AudioWorklet.prototype.addModule) {
+			const origAddModule = AudioWorklet.prototype.addModule;
+			AudioWorklet.prototype.addModule = function (url, opts) {
+				try {
+					const u = new URL(String(url), location.href);
+					if (u.origin === location.origin && NM.v && !u.search && /^index\./.test(u.pathname.split('/').pop())) {
+						url = u.pathname + '?v=' + encodeURIComponent(NM.v);
+					}
+				} catch (e) { /* pass through */ }
+				return origAddModule.call(this, url, opts);
+			};
+		}
+	} catch (e) { /* optional audio acceleration */ }
 
 	const sizes = (GODOT_CONFIG && GODOT_CONFIG.fileSizes) || {};
 	for (const key of Object.keys(sizes)) {
@@ -645,6 +663,9 @@ const GODOT_THREADS_ENABLED = false;
 		try {
 			const raw = typeof input === 'string' ? input : ((input && input.url) || '');
 			const u = new URL(raw, location.href);
+			if (u.origin === location.origin && NM.v && !u.search && /^index\./.test(u.pathname.split('/').pop())) {
+				u.search = '?v=' + encodeURIComponent(NM.v);
+			}
 			const m = u.pathname.match(/^(?:.*\/)?([^\/]+\.(wasm|pck))$/i);
 			const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
 			const ih = init && init.headers;
@@ -665,9 +686,8 @@ const GODOT_THREADS_ENABLED = false;
 	render();
 }());
 		</script>
-		<script src="index.js"></script>
 		<script>
-(function () {
+window.__NM_BOOT = function () {
 	const NM = window.__NM;
 	const engine = new Engine(GODOT_CONFIG);
 
@@ -703,6 +723,18 @@ const GODOT_THREADS_ENABLED = false;
 		NM.setRunning();
 		NM.hide();
 	}, showFatal);
+};
+		</script>
+		<script>
+/* Load the engine script with the same ?v= cache token as this page (itch.io HTML5 embeds). */
+(function () {
+	var v = '';
+	try { v = new URLSearchParams(location.search).get('v') || ''; } catch (e) {}
+	var s = document.createElement('script');
+	s.src = "index.js" + (v ? ('?v=' + encodeURIComponent(v)) : '');
+	s.onload = function () { if (typeof window.__NM_BOOT === 'function') window.__NM_BOOT(); };
+	s.onerror = function () { if (window.__NM) window.__NM.fail('The game script could not be loaded. Check your connection and press Retry.'); };
+	document.body.appendChild(s);
 }());
 		</script>
 	</body>
