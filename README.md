@@ -1,14 +1,18 @@
-# Night Market — v0.8.1 "Clear Toasts & Calm Loading"
+# Night Market — v0.8.2 "Copper Stove"
 
 ![Night Market Cover](assets/cover_630x500.png)
 
 **A cozy pixel-art night-market stall that lives transparently along the bottom of your desktop — cute animal guests wander in, you pet them for tips, collect their stickers, and grow your stall while you work, study, or unwind.**
 
-- **Play Free Right Now in Your Browser (v0.8.1, English by default, no download):** https://mahui1982320-svg.github.io/night-market-game/
+- **Play Free Right Now in Your Browser (v0.8.2, English by default, no download):** https://mahui1982320-svg.github.io/night-market-game/
 - **Full Desktop Edition & Free 30-Min Desktop Demo (Windows & macOS — 25% OFF Winter Sale, $2.99, reg. $3.99):** https://lanternbytes.itch.io/night-market
 - **Free Browser Demo on itch.io:** https://lanternbytes.itch.io/night-market-demo
 
 ![Cozy Start and bouncing heart headpat hint](assets/gif_01_cozy_start_heart_hint.gif)
+
+## Copper stove
+
+Your first Faster Cooking upgrade installs a copper stove. Tap it between orders to bank heat for the next guest. The coals stay warm when you close the game.
 
 ## Lantern Lane
 
@@ -26,4 +30,4 @@ Mimi returns for her usual milk tea. Greet her and she remembers. Her sketches a
 ![Grand Night Pavilion in Winter Snow](assets/05_grand_pavilion_winter.png)
 
 ## Play Locally
-The compiled HTML5 build is in `play/` (`index.html`, `index.js`, `index.wasm`, `index.pck` and support files). It is the same v0.8.1 web demo build uploaded to itch.io.
+The compiled HTML5 build is in `play/` (`index.html`, `index.js`, `index.wasm`, `index.pck` and support files). It is the same v0.8.2 web demo build uploaded to itch.io.
