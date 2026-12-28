@@ -30,4 +30,4 @@ Mimi returns for her usual milk tea. Greet her and she remembers. Her sketches a
 ![Grand Night Pavilion in Winter Snow](assets/05_grand_pavilion_winter.png)
 
 ## Play Locally
-The compiled HTML5 build is in `play/` (`index.html`, `index.js`, `index.wasm`, `index.pck` and support files). It is the same v0.8.2 web demo build uploaded to itch.io.
+The compiled HTML5 build is in `play/` (`index.html`, `index.js`, `index.wasm`, `index.pck` and support files). The browser build served here is v0.8.2.
