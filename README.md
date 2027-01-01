@@ -1,10 +1,10 @@
-# Night Market — v0.8.2 "Copper Stove"
+# Night Market — v0.8.3 "Mimi’s Tea"
 
 ![Night Market Cover](assets/cover_630x500.png)
 
 **A cozy pixel-art night-market stall that lives transparently along the bottom of your desktop — cute animal guests wander in, you pet them for tips, collect their stickers, and grow your stall while you work, study, or unwind.**
 
-- **Play Free Right Now in Your Browser (v0.8.2, English by default, no download):** https://mahui1982320-svg.github.io/night-market-game/
+- **Play Free Right Now in Your Browser (v0.8.3, English by default, no download):** https://mahui1982320-svg.github.io/night-market-game/
 - **Full Desktop Edition & Free 30-Min Desktop Demo (Windows & macOS — 25% OFF Winter Sale, $2.99, reg. $3.99):** https://lanternbytes.itch.io/night-market
 - **Free Browser Demo on itch.io:** https://lanternbytes.itch.io/night-market-demo
 
@@ -16,7 +16,7 @@ Your first Faster Cooking upgrade installs a copper stove. Tap it between orders
 
 ## Lantern Lane
 
-Mimi returns for her usual milk tea. Greet her and she remembers. Her sketches appear on the counter as you grow a street around the stall. Open the Lantern Lounge and watch her take an extra tea to a friend. Choose English or Simplified Chinese in Settings.
+Choose Sip here or To go after Mimi’s first milk tea. On her return she remembers and drinks at the stall or carries her tea away. Greet her and she remembers. Her sketches appear on the counter as you grow a street around the stall. Open the Lantern Lounge and watch her take an extra tea to a friend. Choose English or Simplified Chinese in Settings.
 
 ## Earlier additions in v0.6.0
 - **Cozy Start (a cozy first minute):** Your first animal guest arrives in about a second, and a gentle 3-step goal card walks you through serving your first guest, petting a guest for a tip, and buying your first upgrade (+5 / +5 / +20 bonus coins).
@@ -30,4 +30,4 @@ Mimi returns for her usual milk tea. Greet her and she remembers. Her sketches a
 ![Grand Night Pavilion in Winter Snow](assets/05_grand_pavilion_winter.png)
 
 ## Play Locally
-The compiled HTML5 build is in `play/` (`index.html`, `index.js`, `index.wasm`, `index.pck` and support files). The browser build served here is v0.8.2.
+The compiled HTML5 build is in `play/` (`index.html`, `index.js`, `index.wasm`, `index.pck` and support files). The browser build served here is v0.8.3.
